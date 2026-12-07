@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121016">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>HQ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23e6007e'/%3E%3Crect x='4' y='4' width='3' height='8' fill='%23fff'/%3E%3Crect x='9' y='4' width='3' height='8' fill='%23fff'/%3E%3Crect x='6' y='7' width='4' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 이 파일은 껍데기다. 내용은 열쇠로 푼 뒤에만 그려진다. 한 줄 세로 흐름: 정할 것 → 팀 → 대화 → 오늘 한 장. */
+  :root { color-scheme: dark; --bg: #121016; --panel: #1a1720; --line: #2f2a39; --ink: #f2eef6; --soft: #a39cb1;
+          --key: #e6007e; --ok: #3ac28a; --wait: #f5c542; --stop: #ff6b6b;
+          --display: "Do Hyeon", "IBM Plex Sans KR", sans-serif; --body: "IBM Plex Sans KR", "Malgun Gothic", sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+  body { padding: calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  header { display: flex; flex-direction: column; gap: 2px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .06em; margin: 0; }
+  h1 b { color: var(--key); font-weight: 400; }
+  .stamp { color: var(--soft); font-size: 12.5px; display: flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--soft); flex: none; }
+  .dot.live { background: var(--ok); animation: beat 2s ease-in-out infinite; }
+  .dot.stale { background: var(--stop); }
+  @keyframes beat { 50% { opacity: .35; } }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 19px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; text-wrap: balance; }
+  h2 small { font-family: var(--body); font-size: 12px; color: var(--soft); }
+  section { display: flex; flex-direction: column; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  [hidden] { display: none !important; }
+
+  .gate { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; color: var(--soft); font-size: 14px; }
+  .gate b { color: var(--ink); }
+
+  .ask { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--wait); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ask .top { display: flex; gap: 8px; align-items: baseline; }
+  .ask .id { font-family: var(--display); color: var(--wait); font-size: 17px; }
+  .ask .title { font-weight: 700; }
+  .ask .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ask .opts span { border: 1px solid var(--line); border-radius: 20px; padding: 2px 10px; font-size: 13px; color: var(--soft); }
+  .ask .opts span.pick { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .ask .why { font-size: 13px; color: var(--soft); }
+  .how { font-size: 12.5px; color: var(--soft); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; }
+  .none { color: var(--soft); font-size: 13.5px; }
+
+  .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .team { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .team.working { border-color: var(--ok); }
+  .team .who { display: flex; align-items: center; gap: 9px; }
+  .team svg { width: 34px; height: 42px; flex: none; image-rendering: pixelated; }
+  .team.working svg { animation: hop .7s steps(2) infinite; }
+  @keyframes hop { 50% { transform: translateY(-2px); } }
+  .team .name { font-family: var(--display); font-size: 17px; line-height: 1.1; }
+  .team .role { font-size: 11.5px; color: var(--soft); }
+  .pill { align-self: flex-start; font-size: 11.5px; font-weight: 700; border-radius: 20px; padding: 1px 9px; border: 1px solid currentColor; }
+  .pill.working { color: var(--ok); } .pill.done { color: var(--wait); } .pill.idle, .pill.away, .pill.unknown, .pill.vacant { color: var(--soft); }
+  .team .doing { font-size: 13px; overflow-wrap: anywhere; }
+  .team.vacant { opacity: .5; }
+
+  .stage { background: #0b0a0e; border: 2px solid var(--key); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; margin-bottom: 10px; }
+  .stage svg { width: 46px; height: 56px; image-rendering: pixelated; }
+  .stage .head { font-family: var(--display); font-size: 16px; }
+  .stage .head small { font-family: var(--body); color: var(--soft); font-size: 12px; margin-left: 6px; }
+  .stage .line { min-height: 3.1em; }
+  .replay { align-self: flex-start; background: none; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 6px 14px; font: inherit; font-size: 12.5px; margin-bottom: 10px; }
+  .replay:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .talk { display: flex; flex-direction: column; gap: 9px; }
+  .msg { display: grid; grid-template-columns: 26px 1fr; gap: 9px; }
+  .msg svg { width: 26px; height: 32px; image-rendering: pixelated; }
+  .msg .meta { font-size: 12px; color: var(--soft); }
+  .msg .meta b { font-weight: 700; }
+  .msg p { margin: 0; overflow-wrap: anywhere; }
+  .msg.note p { border-left: 2px solid var(--ok); padding-left: 8px; }
+  .msg.close p { border-left: 2px solid var(--wait); padding-left: 8px; }
+  .msg .ref { font-size: 11px; color: #766f85; overflow-wrap: anywhere; }
+
+  .brief { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 12px; }
+  .brief h3 { font-size: 13px; color: var(--key); margin: 14px 0 4px; letter-spacing: .04em; }
+  .brief ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .brief p { margin: 8px 0 0; }
+  .shelves { display: flex; flex-wrap: wrap; gap: 6px; }
+  .shelves span { border: 1px solid var(--line); border-radius: 8px; padding: 2px 9px; font-size: 13px; }
+  .shelves b { color: var(--ok); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  footer { color: var(--soft); font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .dot.live, .team.working svg { animation: none; } }
+</style>
+</head>
+<body>
+<header><h1><b>HQ</b></h1><div class="stamp"><span class="dot" id="dot"></span><span id="stamp">불러오는 중</span></div></header>
+<div class="gate" id="gate" hidden></div>
+<main id="board" hidden style="display:flex;flex-direction:column;gap:22px">
+<section><h2>정할 것 <small id="askCount"></small></h2><div class="stack" id="asks"></div></section>
+<section><h2>지금 팀들 <small>살아 있는 화면</small></h2><div class="teams" id="teams"></div></section>
+<section><h2>방금 나눈 말</h2>
+  <div class="stage" id="stage"><div id="portrait"></div><div><div class="head" id="head"></div><div class="line" id="line"></div></div></div>
+  <button class="replay" id="replay" type="button">처음부터 다시 보기</button>
+  <div class="talk" id="talk"></div>
+</section>
+<section><h2>오늘 한 장 <small id="briefFile"></small></h2><div class="brief" id="brief"></div></section>
+<section><h2>창고 선반</h2><div class="shelves" id="shelves"></div></section>
+<footer>컴퓨터의 현황판이 켜져 있는 동안 바뀔 때마다 새로 올라옵니다. 이 화면은 열려 있는 동안 스스로 새 내용을 받아 옵니다(보통 2분 안, 늦으면 5분).</footer>
+</main>
+<script>
+const STATE = { working: '일하는 중', done: '방금 끝남', idle: '쉬는 중', away: '자리 비움', unknown: '세션 못 찾음', vacant: '빈자리' };
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let data = null, people = {}, run = 0, seen = '', fetched = 0;
+
+function sprite(team) {
+  const t = team || { color: '#888', hair: '#333', skin: '#ddd' }, px = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const safe = value => /^#[0-9a-fA-F]{3,8}$/.test(value || '') ? value : '#888';
+  const hair = safe(t.hair), skin = safe(t.skin), color = safe(t.color);
+  return `<svg viewBox="0 0 18 22" shape-rendering="crispEdges" aria-hidden="true">` + px(5, 1, 8, 3, hair) + px(4, 3, 10, 3, hair) + px(5, 5, 8, 6, skin) +
+    px(4, 6, 1, 3, hair) + px(13, 6, 1, 3, hair) + px(7, 7, 1, 2, '#17161a') + px(10, 7, 1, 2, '#17161a') + px(8, 10, 2, 1, '#b7645a') +
+    px(4, 11, 10, 7, color) + px(2, 12, 2, 5, color) + px(14, 12, 2, 5, color) + px(2, 17, 2, 1, skin) + px(14, 17, 2, 1, skin) +
+    px(8, 11, 2, 2, '#fff') + px(5, 18, 3, 3, '#2a2733') + px(10, 18, 3, 3, '#2a2733') + `</svg>`;
+}
+const name = key => (people[key] || {}).name || key;
+const tint = key => { const c = (people[key] || {}).color; return /^#[0-9a-fA-F]{3,8}$/.test(c || '') ? c : ''; };
+function ago(seconds) { return seconds < 90 ? '' : seconds < 3600 ? ' · ' + Math.round(seconds / 60) + '분 전' : seconds < 86400 ? ' · ' + Math.round(seconds / 3600) + '시간 전' : ' · ' + Math.round(seconds / 86400) + '일 전'; }
+function header(message) {
+  if (message.kind === 'note') return `창고에 넣음 · ${message.topic}`;
+  if (message.kind === 'close') return `${message.id} 결정`;
+  if (message.kind === 'ask') return `${name('대표')}께 ${message.id}`;
+  return '→ ' + (message.to === '모두' ? '모두' : name(message.to));
+}
+
+function stamp() {
+  if (!data) return;
+  const at = new Date(data.at), old = (Date.now() - at) / 1000, dot = $('dot');
+  const clock = `${at.getMonth() + 1}월 ${at.getDate()}일 ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  if (old > 1500) { dot.className = 'dot stale'; $('stamp').textContent = `${clock} 뒤로 새 소식 없음 · 컴퓨터나 현황판이 꺼져 있을 수 있어요`; }
+  else { dot.className = 'dot live'; $('stamp').textContent = `${clock} 기준 · 살아 있음`; }
+}
+
+function paint() {
+  people = Object.fromEntries(data.teams.map(team => [team.key, team]));
+  const extra = Math.max(0, (Date.now() - new Date(data.at)) / 1000);
+  document.querySelector('h1').innerHTML = '<b>MONAD</b> HQ';
+  document.title = 'Monad HQ';
+  stamp();
+
+  const asks = $('asks'); asks.replaceChildren();
+  $('askCount').textContent = data.asks.length ? data.asks.length + '건' : '';
+  if (!data.asks.length) asks.append(el('div', 'none', '지금 정해 주실 것이 없습니다.'));
+  data.asks.forEach(ask => {
+    const card = el('div', 'ask'), top = el('div', 'top');
+    top.append(el('span', 'id', ask.id), el('span', 'title', ask.text)); card.append(top);
+    const opts = el('div', 'opts');
+    (ask.options || []).forEach(option => opts.append(el('span', (ask.recommend || '').includes(option) || option.includes(ask.recommend || '\u0000') ? 'pick' : '', option)));
+    card.append(opts, el('div', 'why', `${name(ask.from)}의 추천: ${ask.recommend}. ${ask.why}` + (ask.cost ? ` 비용: ${ask.cost}.` : '') + (ask.due ? ` 기한: ${ask.due}.` : '')));
+    asks.append(card);
+  });
+  if (data.asks.length) asks.append(el('div', 'how', '답하는 법: 총괄 창에 번호와 고른 것을 한 줄로 적어 주세요. 예) Q2 3개만'));
+
+  const teams = $('teams'); teams.replaceChildren();
+  data.teams.filter(team => team.key !== '대표').forEach(team => {
+    const act = team.activity || { state: 'unknown' }, card = el('div', 'team ' + act.state), who = el('div', 'who');
+    who.innerHTML = sprite(team); const label = el('div'); label.append(el('div', 'name', team.name), el('div', 'role', team.title)); who.append(label);
+    let chip = STATE[act.state] || '';
+    if (act.state === 'working' && act.tool) chip += ' · ' + act.tool; else if (act.seconds != null) chip += ago(act.seconds + extra);
+    card.append(who, el('span', 'pill ' + (STATE[act.state] ? act.state : 'unknown'), chip));
+    if (team.status) card.append(el('div', 'doing', team.status.text));
+    teams.append(card);
+  });
+
+  const talk = $('talk'); talk.replaceChildren();
+  if (!data.talk.length) talk.append(el('div', 'none', '아직 나눈 말이 없습니다.'));
+  data.talk.slice().reverse().forEach(message => {
+    const row = el('div', 'msg ' + (['say', 'note', 'close'].includes(message.kind) ? message.kind : 'say')), face = el('div'), body = el('div'), meta = el('div', 'meta');
+    face.innerHTML = sprite(people[message.from]);
+    const who = el('b', '', name(message.from)); who.style.color = tint(message.from);
+    meta.append(who, document.createTextNode(' ' + header(message) + ' · ' + (message.at || '').slice(5, 16).replace('T', ' ')));
+    body.append(meta, el('p', '', message.text)); if (message.ref) body.append(el('div', 'ref', message.ref));
+    row.append(face, body); talk.append(row);
+  });
+  $('stage').hidden = $('replay').hidden = !data.talk.length;
+
+  const brief = $('brief'); brief.replaceChildren();
+  if (!data.brief) brief.append(el('div', 'none', '아직 일일 보고가 없습니다.'));
+  else {
+    $('briefFile').textContent = data.brief.file.slice(0, 10);
+    data.brief.blocks.forEach(block => {
+      if (block.title) brief.append(el('h3', '', block.title));
+      if (block.items.length === 1 && !block.title) return brief.append(el('p', '', block.items[0]));
+      const list = el('ul'); block.items.forEach(item => list.append(el('li', '', item))); brief.append(list);
+    });
+  }
+  const shelves = $('shelves'); shelves.replaceChildren();
+  if (!data.shelves.length) shelves.append(el('span', 'none', '아직 쌓인 것이 없습니다'));
+  data.shelves.forEach(shelf => { const chip = el('span', '', shelf.topic); chip.append(el('b', '', shelf.count)); shelves.append(chip); });
+
+  // 새 말이 올라왔을 때만 무대에서 다시 읽어 준다.
+  const last = data.talk[data.talk.length - 1], mark = last ? (last.at || '') + last.text : '';
+  if (last && mark !== seen) { const fresh = seen ? newSince(seen) : data.talk.slice(-3); seen = mark; calm ? show(last, last.text) : play(fresh); }
+}
+function newSince(mark) {
+  const index = data.talk.findIndex(message => (message.at || '') + message.text === mark);
+  return index < 0 ? data.talk.slice(-3) : data.talk.slice(index + 1);
+}
+function show(message, text) {
+  const from = people[message.from] || { name: message.from };
+  $('portrait').innerHTML = sprite(people[message.from]);
+  const head = $('head'); head.textContent = from.name; head.style.color = tint(message.from);
+  head.append(el('small', '', header(message)));
+  $('stage').style.borderColor = tint(message.from);
+  $('line').textContent = text;
+}
+async function play(list) {
+  const mine = ++run, wait = ms => new Promise(done => setTimeout(done, ms));
+  for (const message of list) {
+    for (let i = 1; i <= message.text.length; i++) { if (mine !== run) return; show(message, message.text.slice(0, i)); await wait(26); }
+    await wait(1400);
+  }
+}
+$('replay').addEventListener('click', () => data && play(data.talk.slice(-6)));
+
+// 열쇠: 주소 끝(#k=...)으로 한 번 받고, 이 기기에 넣어 둔 뒤 주소에서는 지운다.
+const bytes = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - text.length % 4) % 4)), c => c.charCodeAt(0));
+function secret() {
+  const match = location.hash.match(/k=([A-Za-z0-9_-]{20,})/);
+  if (match) { try { localStorage.setItem('hq-key', match[1]); } catch (error) { return match[1]; } history.replaceState(null, '', location.pathname); }
+  try { return localStorage.getItem('hq-key'); } catch (error) { return match && match[1]; }
+}
+const KEY = secret();
+const owner = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0] || '';
+const API = `https://api.github.com/repos/${owner}/${repo}/contents/state.json?ref=data`;
+const RAW = `https://raw.githubusercontent.com/${owner}/${repo}/data/state.json`;
+
+function gate(html) { const box = $('gate'); box.innerHTML = html; box.hidden = false; }
+async function pull() {
+  let response = await fetch(API, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-cache' }).catch(() => null);
+  if (!response || !response.ok) response = await fetch(RAW + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+  if (!response.ok) throw new Error('자료를 받지 못했습니다 (' + response.status + ')');
+  const box = await response.json();
+  const key = await crypto.subtle.importKey('raw', bytes(KEY), 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function refresh() {
+  if (!KEY) return;
+  try {
+    const next = await pull(); fetched = Date.now();
+    if (!data || next.at !== data.at) { data = next; $('gate').hidden = true; $('board').hidden = false; paint(); }
+    else stamp();
+  } catch (error) {
+    if (!data) { $('dot').className = 'dot stale'; $('stamp').textContent = '열지 못했습니다';
+      gate(error.name === 'OperationError' ? '<b>열쇠가 맞지 않습니다.</b> 총괄이 준 주소 전체로 다시 열어 주세요.' : '<b>불러오지 못했습니다.</b> 잠시 뒤 다시 시도합니다.'); }
+  }
+}
+if (!KEY) { $('stamp').textContent = '잠겨 있음'; gate('<b>잠겨 있습니다.</b> 총괄이 준 주소 전체(끝에 #k=… 가 붙은 것)로 한 번 열면 이 기기에서는 계속 열립니다.'); }
+else { refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 90000); setInterval(stamp, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - fetched > 15000) refresh(); }); }
+</script>
+</body>
+</html>
